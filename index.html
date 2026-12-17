@@ -1,0 +1,1188 @@
+﻿<!-- drxs1 Файл manual.html: Аудио-учебник D-Rex Поток -->
+<!DOCTYPE html>
+<html lang="ru" translate="no">
+
+  <!-- drxs1.1 Служебная голова документа и стили -->
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google" content="notranslate">
+    <title>D-Rex Аудио-Учебник: 120 конструкций</title>
+
+    <!-- drxs1.1.1 Стили тёмной темы и карточек -->
+    <style>
+      :root {
+        --bg-dark: #0B0E14; --bg-card: #151A23; --bg-code: #0D1117;
+        --text-main: #E6EDF5; --text-muted: #94A3B8;
+        --accent-green: #10B981; --accent-blue: #38BDF8;
+        --accent-orange: #F97316; --border: #263042;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { background: var(--bg-dark); color: var(--text-main); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: 16px; }
+      .container { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 14px; }
+      .top-bar, .progress-wrap, .lesson-card, .playlist { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 18px; }
+      .top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+      .brand { font-weight: 800; font-size: 16px; color: var(--accent-green); }
+      .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      button, .speed-select { background: var(--bg-code); color: var(--text-main); border: 1px solid var(--border); padding: 10px 14px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+      .btn-play { background: var(--accent-green); color: #052E16; border-color: var(--accent-green); }
+      .btn-pause { background: var(--accent-orange); color: #431407; border-color: var(--accent-orange); }
+      .progress-wrap { display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
+      .progress-track { flex: 1; height: 8px; background: var(--bg-code); border-radius: 4px; overflow: hidden; }
+      .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-blue), var(--accent-green)); transition: width 0.3s; }
+      .progress-label { font-size: 13px; color: var(--text-muted); min-width: 75px; text-align: right; }
+      .lesson-card { display: flex; flex-direction: column; gap: 16px; padding: 20px; }
+      .badge-row { display: flex; justify-content: space-between; align-items: center; }
+      .category-badge { background: rgba(56, 189, 248, 0.15); color: var(--accent-blue); padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 800; }
+      .speaking-status { font-size: 13px; font-weight: 700; color: var(--accent-green); display: flex; align-items: center; gap: 6px; }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+      .dot.active { background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }
+      .lesson-title { font-size: 20px; font-weight: 800; color: #FFF; }
+      .code-box { background: var(--bg-code); border: 1px solid var(--border); border-left: 4px solid var(--accent-blue); border-radius: 12px; padding: 14px; font-family: Consolas, monospace; font-size: 14px; line-height: 1.5; color: #E2E8F0; white-space: pre-wrap; }
+      .code-box.highlight-en { border-left-color: var(--accent-orange); }
+      .explain-box { background: rgba(16, 185, 129, 0.06); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 12px; padding: 14px; font-size: 15px; line-height: 1.55; }
+      .explain-box.highlight-ru { border-color: var(--accent-green); }
+      .playlist { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+      .playlist-item { padding: 8px 12px; border-radius: 8px; font-size: 13px; color: var(--text-muted); cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
+      .playlist-item.current { background: rgba(56, 189, 248, 0.15); color: var(--accent-blue); font-weight: 700; }
+    </style>
+    <!-- drxe1.1.1 -->
+
+  </head>
+  <!-- drxe1.1 -->
+
+  <!-- drxs1.2 Видимое тело плеера -->
+  <!-- drxs1.2 Видимое тело плеера -->
+  <body>
+    <div class="container">
+
+      <!-- drxs1.2.1 Верхняя панель управления потоком -->
+      <div class="top-bar">
+        <div class="brand">💎🦖 D-Rex Поток (120)</div>
+        <div class="controls">
+          <button id="btn-prev" title="Предыдущий блок">⏮</button>
+          <button id="btn-play-pause" class="btn-play">▶ Запустить поток</button>
+          <button id="btn-next" title="Следующий блок">⏭</button>
+          <select id="sel-speed" class="speed-select" title="Скорость речи">
+            <option value="0.85">0.85x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.15">1.15x</option>
+            <option value="1.3">1.3x</option>
+          </select>
+        </div>
+      </div>
+      <!-- drxe1.2.1 -->
+
+      <!-- drxs1.2.2 Полоса прогресса -->
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div id="progress-label" class="progress-label">1 / 120</div>
+      </div>
+      <!-- drxe1.2.2 -->
+
+      <!-- drxs1.2.3 Карточка активного урока -->
+      <div class="lesson-card">
+        <div class="badge-row">
+          <span id="lbl-category" class="category-badge">Основа</span>
+          <span class="speaking-status">
+            <span id="status-dot" class="dot"></span>
+            <span id="lbl-status">Готов к запуску</span>
+          </span>
+        </div>
+        <h1 id="lbl-title" class="lesson-title">Нажми «Запустить поток»</h1>
+        <pre id="box-code" class="code-box">// Здесь появится цельная конструкция кода</pre>
+        <div id="box-explain" class="explain-box">Американский диктор прочитает конструкцию на английском, а русский голос объяснит, как она работает в памяти и на экране.</div>
+      </div>
+      <!-- drxe1.2.3 -->
+
+      <!-- drxs1.2.4 Интерактивное оглавление потока -->
+      <div id="playlist" class="playlist"></div>
+      <!-- drxe1.2.4 -->
+
+    </div>
+  </body>
+  <!-- drxe1.2 -->
+  <!-- drxe1.2 -->
+
+  <!-- drxs1.3 Скрипт базы и движка озвучки -->
+    <!-- drxs1.3 Скрипт базы и движка озвучки -->
+  <script>
+    const LESSONS = [
+      // drxs1.3.1 База 120 цельных конструкций (вставляем порции drx1.3.1.1 - drx1.3.1.12 сюда)
+      // drxs1.3.1.1 Темы 1-10: Каркас HTML5, контейнеры, тексты и списки
+      {
+        cat: "HTML • Каркас",
+        title: "1. Единый скелет веб-документа",
+        code: "<!DOCTYPE html>\n<html lang=\"ru\" translate=\"no\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>App</title>\n  </head>\n  <body>\n    <!-- Видимый экран -->\n  </body>\n</html>",
+        enSpeech: "doctype html, html, head, meta charset UTF-8, viewport, title, body.",
+        ruSpeech: "Единый скелет веб-документа. Доктайп включает современный стандарт. Внутри корневого тега хтмл лежат две части: невидимая голова хэд с кодировкой, масштабом экрана телефона вьюпорт и заголовком вкладки, и видимое тело бади, которое браузер отрисовывает в битмап экрана."
+      },
+      {
+        cat: "HTML • Разметка слоёв",
+        title: "2. Связка экранов и семантических коробок",
+        code: "<main id=\"app\">\n  <section id=\"screen-1\" class=\"screen active\">\n    <header>Шапка</header>\n    <article>Карточка</article>\n    <footer>Подвал</footer>\n  </section>\n</main>",
+        enSpeech: "main, section id, class, header, article, footer.",
+        ruSpeech: "Семантические блочные контейнеры для вертикальной укладки сверху вниз. Мэйн обозначает главную область приложения. Секшн выделяет отдельный смысловой слой-экран. Внутри него лежат верхняя шапка хедер, самостоятельная карточка артикл и нижний подвал футер."
+      },
+      {
+        cat: "HTML • Универсальные теги",
+        title: "3. Блочный div и строчный span",
+        code: "<div class=\"card\">\n  <p>Слово: <span class=\"accent\">Cat</span> — кот</p>\n</div>",
+        enSpeech: "div class, p, span class.",
+        ruSpeech: "Два главных рабочих контейнера без собственной окраски. Див — универсальный прямоугольный блок, который занимает всю ширину и переносит следующий элемент вниз. Пэ — текстовый абзац. Спэн — строчный контейнер, позволяющий выделить и перекрасить кусок текста прямо внутри строки без переноса."
+      },
+      {
+        cat: "HTML • Заголовки",
+        title: "4. Иерархия заголовков h1 – h6 и разделители",
+        code: "<h1>Главный заголовок</h1>\n<h2>Подзаголовок раздела</h2>\n<h3>Заголовок карточки</h3>\n<hr>\n<p>Первая строка<br>Вторая строка</p>",
+        enSpeech: "h1, h2, h3, hr, br.",
+        ruSpeech: "Иерархия заголовков от самого крупного аш один до самого мелкого аш шесть. Одиночный тег аш эр рисует горизонтальную разделительную линию, а одиночный тег бэ эр делает принудительный перенос строки внутри абзаца."
+      },
+      {
+        cat: "HTML • Выделение текста",
+        title: "5. Акценты, код и перечёркивание в тексте",
+        code: "<p>\n  <strong>Важно:</strong> нажми <code>Enter</code>,\n  чтобы закрыть <s>выученное</s> слово <mark>сегодня</mark>.\n</p>",
+        enSpeech: "strong, code, s, mark.",
+        ruSpeech: "Строчные теги для смыслового выделения текста. Стронг делает шрифт жирным и акцентирует важность. Код переключает шрифт на моноширинный для вывода программных команд. Тег эс перечёркивает текст, например для выученных слов в словаре, а марк подсвечивает слово фоном как маркером."
+      },
+      {
+        cat: "HTML • Ссылки и навигация",
+        title: "6. Гиперссылки, внешние вкладки и скачивание",
+        code: "<nav>\n  <a href=\"#screen-2\">Перейти к разделу</a>\n  <a href=\"https://ya.ru\" target=\"_blank\" rel=\"noopener\">Внешний сайт</a>\n  <a href=\"base.json\" download>Скачать файл</a>\n</nav>",
+        enSpeech: "nav, a href, target blank, download.",
+        ruSpeech: "Навигация и гиперссылки. Контейнер нав объединяет меню. Тег эй с атрибутом хрэф создаёт кликабельную ссылку: знак решётки ведёт к якорю внутри страницы, атрибут таргет бланк открывает адрес в новой вкладке, а атрибут даунлоад заставляет браузер скачать файл на диск."
+      },
+      {
+        cat: "HTML • Списки",
+        title: "7. Маркированные, нумерованные списки и спойлеры",
+        code: "<ul>\n  <li>Первый пункт</li>\n  <li>Второй пункт</li>\n</ul>\n<details>\n  <summary>Показать подсказку</summary>\n  <p>Скрытый текст ответа</p>\n</details>",
+        enSpeech: "ul, li, details, summary.",
+        ruSpeech: "Списки и встроенные спойлеры. Тег ю эл создаёт маркированный список с точками, а о эл — нумерованный; каждый пункт внутри оборачивается в тег ли. Связка дитейлс и саммари создаёт готовый раскрывающийся по клику спойлер вообще без единой строчки джаваскрипта."
+      },
+      {
+        cat: "HTML • Таблицы",
+        title: "8. Полная структура таблицы данных",
+        code: "<table>\n  <thead>\n    <tr><th>Слово</th><th>Перевод</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>Cat</td><td>Кот</td></tr>\n  </tbody>\n</table>",
+        enSpeech: "table, thead, tbody, tr, th, td.",
+        ruSpeech: "Строгая матрёшка таблицы. Тэйбл открывает таблицу. Тэ хэд отделяет шапку, а тэ бади — основное тело данных. Внутри них тег тэ эр создаёт горизонтальную строку, тэ аш — жирную ячейку заголовка, а тэ дэ — обычную ячейку со значением."
+      },
+      {
+        cat: "HTML • Формы и ввод",
+        title: "9. Связка поля ввода, подписи и кнопки",
+        code: "<form id=\"login-form\">\n  <label for=\"word-inp\">Введите перевод:</label>\n  <input id=\"word-inp\" type=\"text\" placeholder=\"Например: кот\" required>\n  <button type=\"submit\">Проверить</button>\n</form>",
+        enSpeech: "form, label for, input id, type text, placeholder, required, button type submit.",
+        ruSpeech: "Классическая связка ввода данных. Форм группирует поля. Лэйбл с атрибутом фо привязывается к айди поля ввода, чтобы клик по тексту сразу ставил курсор в поле. Внутри инпут плэйсхолдер рисует серую подсказку, реквайред запрещает отправку пустого поля, а кнопка сабмит отправляет форму."
+      },
+      {
+        cat: "HTML • Продвинутый ввод",
+        title: "10. Выпадающий список, ползунок и многострочный текст",
+        code: "<select id=\"voice-sel\">\n  <option value=\"ru\">Русский</option>\n  <option value=\"en\" selected>Английский</option>\n</select>\n<input type=\"range\" min=\"0\" max=\"100\" value=\"50\">\n<textarea rows=\"3\" placeholder=\"Текст о себе\"></textarea>",
+        enSpeech: "select, option value, input type range, textarea.",
+        ruSpeech: "Специализированные элементы управления. Селект с вложенными опшн создаёт выпадающий список выбора. Инпут с типом рэйндж рисует ползунок от минимума до максимума. А текстареа создаёт большое многострочное окно для ввода длинных заметок или питча."
+      },
+      // drxe1.3.1.1
+
+      // drxs1.3.1.2 Темы 11-20: Графика, мультимедиа HTML5 и старт JavaScript
+      {
+        cat: "HTML • Графика и Холст",
+        title: "11. Картинки, пиксельный холст и вектор SVG",
+        code: "<img src=\"cat.png\" alt=\"Кот\" width=\"120\" loading=\"lazy\">\n<canvas id=\"scene\" width=\"320\" height=\"200\"></canvas>\n<svg viewBox=\"0 0 100 100\" width=\"48\" height=\"48\">\n  <circle cx=\"50\" cy=\"50\" r=\"40\" fill=\"orange\" />\n</svg>",
+        enSpeech: "img src alt, canvas width height, svg viewBox, circle.",
+        ruSpeech: "Три способа вывести графику в HTML. Имг загружает готовый растровый файл, где альт задаёт описание, а лэйзи откладывает загрузку до прокрутки. Канвас выделяет пустой прямоугольник пикселей для рисования кодом. Эс вэ гэ описывает векторные фигуры математическими координатами без потери резкости при увеличении."
+      },
+      {
+        cat: "HTML • Аудио и Видео",
+        title: "12. Встроенный плеер звука и видео",
+        code: "<audio id=\"player\" src=\"slang.mp3\" controls preload=\"auto\"></audio>\n<video src=\"demo.mp4\" width=\"320\" playsinline muted loop></video>",
+        enSpeech: "audio src controls preload, video playsinline muted loop.",
+        ruSpeech: "Встроенные медиаплееры браузера. Тег аудио проигрывает звуковой файл; атрибут контролс включает стандартную панель с кнопкой паузы, а прелоад авто заранее кэширует дорожку. В теге видео атрибут плэйсинлайн запрещает айфону разворачивать ролик на весь экран, а луп зацикливает воспроизведение."
+      },
+      {
+        cat: "HTML • Модальные окна",
+        title: "13. Системное всплывающее окно dialog",
+        code: "<dialog id=\"pro-modal\">\n  <h3>Доступ к 7000 слов</h3>\n  <button id=\"btn-close-modal\">Закрыть</button>\n</dialog>",
+        enSpeech: "dialog id, showModal, close.",
+        ruSpeech: "Встроенное системное модальное окно. Тег дайалог по умолчанию скрыт из потока, но при вызове из скрипта метода шоу модал браузер сам поднимает его на самый верхний слой поверх всего интерфейса и затемняет задний фон."
+      },
+      {
+        cat: "HTML • Атрибуты данных",
+        title: "14. Пользовательские метки data-* и скрытие",
+        code: "<button data-screen=\"screen-dict\" data-set-id=\"3\" hidden>\n  Открыть набор 3\n</button>",
+        enSpeech: "data-screen, data-set-id, hidden.",
+        ruSpeech: "Хранение служебных меток прямо на HTML-тегах. Любой атрибут, начинающийся со слова дата через дефис, позволяет приклеить к кнопке невидимые данные, которые потом легко считать в скрипте через свойство датасет. А системный атрибут хидден мгновенно выключает видимость тега."
+      },
+      {
+        cat: "HTML • Подключение кода",
+        title: "15. Стили и модульные скрипты в документе",
+        code: "<link rel=\"stylesheet\" href=\"style.css\">\n<link rel=\"manifest\" href=\"manifest.json\">\n<script type=\"module\" src=\"app.js\"><\/script>",
+        enSpeech: "link rel stylesheet, link rel manifest, script type module src.",
+        ruSpeech: "Связывание файлов проекта в единую систему. Тег линк с типом стайлшит подключает дизайн, а с типом манифест передаёт браузеру паспорт приложения для установки на экран домой. Тег скрипт с типом модуль загружает современный джаваскрипт и разрешает обмен функциями между файлами."
+      },
+      {
+        cat: "JS • Переменные",
+        title: "16. Выделение ячеек памяти: const и let",
+        code: "const maxStages = 5;\nlet currentStage = 0;\ncurrentStage += 1;",
+        enSpeech: "const maxStages equals 5. let currentStage equals 0. plus equals 1.",
+        ruSpeech: "Выделение именованных ячеек в оперативной памяти. Слово конст создаёт жёсткую константу, ссылку в которой нельзя перезаписать — её используем для всех неизменных настроек и ссылок на кнопки. Слово лет создаёт изменяемую переменную, а оператор плюс равно прибавляет единицу к текущему числу."
+      },
+      {
+        cat: "JS • Типы данных",
+        title: "17. Базовые типы: Строка, Число, Булево и Пустота",
+        code: "const userName = \"Алексей\";\nconst wordsCount = 50;\nconst isReady = true;\nlet activeAudio = null;",
+        enSpeech: "string, number, boolean true false, null.",
+        ruSpeech: "Четыре фундаментальных типа значений в ячейках памяти. Строка всегда берётся в кавычки. Число пишется без кавычек для математики. Булевый тип принимает только два значения: истина тру или ложь фолс. А ключевое слово налл означает осознанно пустую ячейку, куда объект положат позже."
+      },
+      {
+        cat: "JS • Объекты",
+        title: "18. Упаковка свойств в Объект и чтение через точку",
+        code: "const cat = {\n  name: \"Барсик\",\n  anxiety: 2,\n  isAngry: false\n};\ncat.anxiety = 3;\nconst label = cat[\"name\"];",
+        enSpeech: "const cat equals object, dot notation, bracket notation.",
+        ruSpeech: "Объект объединяет связанные данные в одну коробку с именованными полями. Фигурные скобки открывают объект, внутри через двоеточие идут пары ключ и значение. Достать или изменить поле можно через точку, указав имя ключа, либо через квадратные скобки с именем ключа в кавычках."
+      },
+      {
+        cat: "JS • Массивы",
+        title: "19. Нумерованный список (Массив) и индекс с нуля",
+        code: "const queue = [\"cat\", \"dog\", \"bird\"];\nconst first = queue[0];\nconst total = queue.length;\nqueue.push(\"fish\");",
+        enSpeech: "array brackets, index zero, dot length, dot push.",
+        ruSpeech: "Массив хранит элементы строго по порядку в соседних ячейках памяти. Нумерация всегда начинается с нуля, поэтому первый элемент лежит под индексом ноль в квадратных скобках. Свойство ленгс возвращает общее количество элементов, а метод пуш добавляет новый элемент в самый конец списка."
+      },
+      {
+        cat: "JS • Сравнения",
+        title: "20. Строгое сравнение и математические операторы",
+        code: "const isExact = (input === \"cat\");\nconst isDiff = (stage !== 5);\nconst remainder = 10 % 3;",
+        enSpeech: "triple equals, exclamation double equals, modulo operator.",
+        ruSpeech: "Операторы сравнения и остатка. Тройное равно проверяет полное совпадение и значения, и типа данных. Восклицательный знак с двумя равно проверяет, что значения не равны друг другу. А знак процента возвращает остаток от целочисленного деления — это удобно для определения чётных и нечётных шагов."
+      },
+      // drxe1.3.1.2
+
+      // drxs1.3.1.3 Темы 21-30: Ветвления, логические связки и все виды циклов
+      {
+        cat: "JS • Ветвления",
+        title: "21. Полная связка ветвления: if / else if / else",
+        code: "if (anxiety === 5) {\n  scratchScreen();\n} else if (anxiety >= 3) {\n  hissAtUser();\n} else {\n  purrSoftly();\n}",
+        enSpeech: "if, else if, else.",
+        ruSpeech: "Классическая лестница принятия решений. Браузер проверяет условия сверху вниз: как только сработает первое истинное условие в круглых скобках, выполнится его блок в фигурных скобках, а остальные ветки отбросятся. Если ни одно условие не подошло, сработает завершающий блок элс."
+      },
+      {
+        cat: "JS • Логические операторы",
+        title: "22. Связки условий: И (&&), ИЛИ (||), НЕ (!)",
+        code: "if (isPaid && setNumber <= 140) {\n  startTraining();\n}\nif (screen === \"splash\" || !isLoaded) {\n  hideMenuButton();\n}",
+        enSpeech: "logical AND double ampersand, logical OR double pipe, logical NOT.",
+        ruSpeech: "Объединение нескольких проверок в одном условии. Два амперсанда требуют одновременной истинности левой и правой части. Две вертикальные черты срабатывают, если истинна хотя бы одна из частей. Восклицательный знак инвертирует логическое значение на противоположное."
+      },
+      {
+        cat: "JS • Тернарный оператор",
+        title: "23. Короткое ветвление в одну строку (? :)",
+        code: "const statusText = isOnline ? \"В сети\" : \"Офлайн\";\nconst btnColor = hasError ? \"red\" : \"green\";",
+        enSpeech: "ternary operator, question mark, colon.",
+        ruSpeech: "Тернарный оператор — компактная замена конструкции иф элс для быстрого выбора одного из двух значений. Сначала идёт условие и знак вопроса; если условие истинно — берётся значение до двоеточия, если ложно — значение после двоеточия."
+      },
+      {
+        cat: "JS • Переключатель switch",
+        title: "24. Множественный выбор switch / case / default",
+        code: "switch (stage) {\n  case 1:\n    setPose(\"calm\");\n    break;\n  case 5:\n    setPose(\"attack\");\n    break;\n  default:\n    setPose(\"idle\");\n}",
+        enSpeech: "switch, case, break, default.",
+        ruSpeech: "Переключатель свитч удобно заменяет длинную цепочку проверок одной переменной. Движок ищет кейс, совпадающий со значением переменной, и выполняет код до команды брейк, которая прерывает выход за пределы ветки. Блок дефолт срабатывает, если совпадений не нашлось."
+      },
+      {
+        cat: "JS • Счётный цикл for",
+        title: "25. Классический цикл for с управлением шагом",
+        code: "for (let i = 0; i < 10; i++) {\n  if (i === 3) continue;\n  if (i === 8) break;\n  console.log(i);\n}",
+        enSpeech: "for loop, let i equals 0, continue, break.",
+        ruSpeech: "Классический счётный цикл с управлением потоком внутри. В круглых скобках задаются начало, условие выхода и шаг счётчика. Команда континью досрочно завершает текущий круг и переходит к следующему значению счётчика, а команда брейк полностью останавливает весь цикл."
+      },
+      {
+        cat: "JS • Цикл по значениям",
+        title: "26. Современный перебор списка: for...of",
+        code: "for (const word of wordsList) {\n  console.log(word.en);\n}",
+        enSpeech: "for const item of array.",
+        ruSpeech: "Цикл фор оф — самый чистый способ последовательно пройти по всем элементам массива или символам строки без создания числового счётчика. На каждом шаге очередное значение из списка автоматически кладётся в константу слева от слова оф."
+      },
+      {
+        cat: "JS • Цикл по ключам",
+        title: "27. Перебор всех полей объекта: for...in",
+        code: "for (const key in userStats) {\n  console.log(key + \": \" + userStats[key]);\n}",
+        enSpeech: "for const key in object.",
+        ruSpeech: "Цикл фор ин создан специально для обхода всех ключей внутри объекта. На каждом круге цикла в переменную кей попадает имя очередного свойства объекта, а само значение достаётся через квадратные скобки."
+      },
+      {
+        cat: "JS • Циклы с условием",
+        title: "28. Циклы while и do...while",
+        code: "while (queue.length > 0) {\n  const next = queue.shift();\n}\ndo {\n  attempts++;\n} while (attempts < 3);",
+        enSpeech: "while condition, do while.",
+        ruSpeech: "Циклы с произвольным условием остановки. Обычный вайл проверяет условие перед каждым кругом и работает, пока оно истинно — идеально для разбора очереди задач. Конструкция ду вайл сначала гарантированно выполняет тело цикла один раз, и только потом проверяет условие повтора."
+      },
+      {
+        cat: "JS • Запасные значения",
+        title: "29. Операторы нулевого слияния (??) и ИЛИ (||)",
+        code: "const savedSet = localStorage.getItem(\"set\") ?? 1;\nconst title = customName || \"Гость\";",
+        enSpeech: "nullish coalescing double question mark, logical OR.",
+        ruSpeech: "Безопасная подстановка значений по умолчанию. Два вопросительных знака проверяют, не является ли левое значение пустотой налл или андефайнд, и только тогда берут запасное значение справа, сохраняя при этом ноль и пустую строку. Двойная черта подставляет правое значение при любом ложном результате слева."
+      },
+      {
+        cat: "JS • Безопасный доступ",
+        title: "30. Опциональная цепочка (?.) без падения кода",
+        code: "const audioUrl = db?.sets?.[0]?.audio?.mp3;",
+        enSpeech: "optional chaining question mark dot.",
+        ruSpeech: "Опциональная цепочка со знаком вопроса и точкой защищает программу от аварийной остановки при чтении глубоких объектов. Если любое промежуточное свойство в цепочке отсутствует или равно пустоте, движок не выбросит ошибку, а аккуратно вернёт значение андефайнд."
+      },
+      // drxe1.3.1.3
+
+
+      // drxs1.3.1.4 Темы 31-40: Функции, параметры, деструктуризация и spread
+      {
+        cat: "JS • Функции",
+        title: "31. Объявление функции, параметры и return",
+        code: "function calcProgress(done, total = 50) {\n  if (total === 0) return 0;\n  return Math.round((done / total) * 100);\n}",
+        enSpeech: "function declaration, default parameter, return.",
+        ruSpeech: "Классическое объявление именованной функции. В круглых скобках указываются входные аргументы, причём через знак равно можно задать значение по умолчанию, если аргумент не передали. Команда ретёрн немедленно завершает работу функции и возвращает готовое значение в точку вызова."
+      },
+      {
+        cat: "JS • Стрелочные функции",
+        title: "32. Короткая стрелочная запись функции (=>)",
+        code: "const double = (x) => x * 2;\nconst checkWord = (a, b) => {\n  return a.trim() === b.trim();\n};",
+        enSpeech: "arrow function, equals greater than.",
+        ruSpeech: "Стрелочная функция — современный компактный способ записи коротких обработчиков. Если тело функции умещается в одно выражение без фигурных скобок, результат возвращается автоматически без слова ретёрн. Если же внутри несколько строк, ставятся фигурные скобки и явный ретёрн."
+      },
+      {
+        cat: "JS • Замыкания",
+        title: "33. Замыкание: функция с собственной памятью",
+        code: "function createCounter() {\n  let count = 0;\n  return () => ++count;\n}\nconst nextStep = createCounter();",
+        enSpeech: "closure, private state, inner function.",
+        ruSpeech: "Замыкание возникает, когда внутренняя функция запоминает переменные внешней функции, в которой она родилась, даже после того как внешняя функция завершила работу. Это позволяет создавать защищённые счётчики и состояния, недоступные для случайного изменения снаружи."
+      },
+      {
+        cat: "JS • Деструктуризация объектов",
+        title: "34. Распаковка полей объекта в отдельные переменные",
+        code: "const wordObj = { id: 7, en: \"cat\", ru: \"кот\" };\nconst { en, ru: translation } = wordObj;",
+        enSpeech: "object destructuring, curly braces, alias.",
+        ruSpeech: "Деструктуризация объекта позволяет в одну строку извлечь нужные поля из карточки объекта сразу в отдельные константы. Имена в фигурных скобках должны совпадать с ключами объекта, а через двоеточие можно сразу дать переменной новое локальное имя."
+      },
+      {
+        cat: "JS • Деструктуризация массивов",
+        title: "35. Распаковка элементов списка по позициям",
+        code: "const coords = [120, 340, 50];\nconst [x, y] = coords;\n[a, b] = [b, a];",
+        enSpeech: "array destructuring, square brackets, swap variables.",
+        ruSpeech: "Деструктуризация массива извлекает значения по их порядковым номерам слева направо и кладёт в указанные переменные. Этот же приём позволяет в одну строчку поменять местами значения двух переменных без создания третьей временной ячейки."
+      },
+      {
+        cat: "JS • Оператор Spread (...)",
+        title: "36. Клонирование и склейка массивов и объектов",
+        code: "const copyList = [...oldList, \"newWord\"];\nconst updatedCat = { ...cat, anxiety: 4 };",
+        enSpeech: "spread operator three dots, shallow clone.",
+        ruSpeech: "Оператор расширения три точки раскрывает содержимое массива или объекта по элементам. Это главный способ безопасно создать свежую копию списка перед перемешиванием или обновить одно поле в объекте состояния, не ломая исходную структуру в памяти."
+      },
+      {
+        cat: "JS • Оператор Rest (...)",
+        title: "37. Сбор произвольного числа аргументов в список",
+        code: "function sumAll(first, ...others) {\n  return others.reduce((acc, n) => acc + n, first);\n}",
+        enSpeech: "rest parameters three dots.",
+        ruSpeech: "Те же три точки в списке параметров функции работают как сборщик остатка. Они упаковывают любое количество переданных сверх нормы аргументов в единый обычный массив, с которым можно сразу работать стандартными методами перебора."
+      },
+      {
+        cat: "JS • Модули ES6",
+        title: "38. Обмен функциями между файлами: export и import",
+        code: "// В файле utils.js:\nexport function shuffle(arr) { return arr; }\n// В файле app.js:\nimport { shuffle } from \"./utils.js\";",
+        enSpeech: "export function, import curly braces from.",
+        ruSpeech: "Модульная система джаваскрипта позволяет дробить большой проект на независимые файлы. Ключевое слово экспорт открывает функцию или переменную наружу, а команда импорт в другом файле подключает её по точному пути."
+      },
+      {
+        cat: "JS • Обработка ошибок",
+        title: "39. Защитный блок try / catch / finally",
+        code: "try {\n  const data = JSON.parse(rawText);\n} catch (err) {\n  console.error(\"Битый формат:\", err.message);\n} finally {\n  hideSpinner();\n}",
+        enSpeech: "try, catch error, finally.",
+        ruSpeech: "Страховочная сетка для опасных операций, таких как чтение сети или разбор внешнего текста. Движок пытается выполнить код внутри трай; если происходит сбой, программа не падает, а перехватывает ошибку в блок кэтч. Блок файналли выполняется в самом конце в любом исходе."
+      },
+      {
+        cat: "JS • Таймеры выполнения",
+        title: "40. Отложенный запуск и цикличный интервал",
+        code: "const tId = setTimeout(() => start(), 1500);\nclearTimeout(tId);\nconst loopId = setInterval(() => tick(), 100);\nclearInterval(loopId);",
+        enSpeech: "setTimeout, clearTimeout, setInterval, clearInterval.",
+        ruSpeech: "Управление отложенными задачами. Сет таймаут планирует однократный запуск функции через заданное число миллисекунд, а клеар таймаут отменяет его до срабатывания. Сет интервал запускает функцию повторно через равные промежутки времени, пока его не остановят через клеар интервал."
+      },
+      // drxe1.3.1.4
+
+
+      // drxs1.3.1.5 Темы 41-50: Полный арсенал методов работы с массивами
+      {
+        cat: "JS • Преобразование списка",
+        title: "41. Метод map: создание нового списка по шаблону",
+        code: "const ids = words.map(w => w.id);\nconst upper = [\"cat\", \"dog\"].map(s => s.toUpperCase());",
+        enSpeech: "array dot map.",
+        ruSpeech: "Метод мэп берёт исходный список, пропускает каждый его элемент через указанную функцию и собирает новый массив точно такой же длины из полученных результатов. Исходный массив при этом остаётся нетронутым."
+      },
+      {
+        cat: "JS • Фильтрация списка",
+        title: "42. Метод filter: отбор элементов по условию",
+        code: "const mistakes = words.filter(w => w.errors > 0);\nconst active = users.filter(u => u.isActive);",
+        enSpeech: "array dot filter.",
+        ruSpeech: "Метод фильтр создаёт новый укороченный список, в который попадают только те элементы исходного массива, для которых проверка внутри функции вернула истину. Незаменимый инструмент для выборки невыученных слов."
+      },
+      {
+        cat: "JS • Поиск в списке",
+        title: "43. Методы find и findIndex: точечный поиск элемента",
+        code: "const item = words.find(w => w.id === 42);\nconst pos = words.findIndex(w => w.en === \"cat\");",
+        enSpeech: "array dot find, array dot findIndex.",
+        ruSpeech: "Методы быстрого поиска до первого совпадения. Файнд возвращает сам найденный объект или андефайнд, если ничего не нашлось. Файнд индекс возвращает порядковый номер найденного элемента в массиве или минус единицу, если элемент отсутствует."
+      },
+      {
+        cat: "JS • Проверка всего списка",
+        title: "44. Методы some и every: проверка условий группы",
+        code: "const hasErrors = words.some(w => w.errors > 0);\nconst allDone = words.every(w => w.isLearned === true);",
+        enSpeech: "array dot some, array dot every.",
+        ruSpeech: "Два логических метода проверки списка целиком. Метод сам возвращает истину, если хотя бы один элемент в массиве удовлетворяет условию. Метод эври возвращает истину только тогда, когда абсолютно каждый элемент списка прошёл проверку."
+      },
+      {
+        cat: "JS • Свёртка списка",
+        title: "45. Метод reduce: превращение массива в одно число или объект",
+        code: "const totalErrors = words.reduce((sum, w) => sum + w.errors, 0);",
+        enSpeech: "array dot reduce, accumulator.",
+        ruSpeech: "Метод редьюс сворачивает целый массив в одно итоговое значение. Первый параметр функции — аккумулятор, куда на каждом круге накапливается результат, а второй — текущий элемент списка. Ноль после запятой задаёт стартовое значение аккумулятора."
+      },
+      {
+        cat: "JS • Сортировка и разворот",
+        title: "46. Методы sort и reverse: упорядочивание элементов",
+        code: "const sorted = [...nums].sort((a, b) => a - b);\nconst shuffled = [...words].sort(() => Math.random() - 0.5);\nconst reversed = [...items].reverse();",
+        enSpeech: "array dot sort, compare function, array dot reverse.",
+        ruSpeech: "Методы изменения порядка элементов. Сорт упорядочивает элементы по правилу сравнения двух соседей а и бэ: вычитание а минус бэ сортирует числа по возрастанию. Реверс переворачивает список задом наперёд. Перед их вызовом список обычно клонируют через три точки, чтобы не испортить оригинал."
+      },
+      {
+        cat: "JS • Нарезка и склейка",
+        title: "47. Методы slice, concat и join: работа с частями",
+        code: "const firstFive = words.slice(0, 5);\nconst merged = listA.concat(listB);\nconst text = [\"cat\", \"dog\", \"fox\"].join(\", \");",
+        enSpeech: "slice, concat, join.",
+        ruSpeech: "Безопасная нарезка и объединение. Слайс вырезает кусок массива от начального индекса до конечного, не меняя исходный список. Конкат склеивает два массива в один. А джойн превращает все элементы массива в единую текстовую строку через указанный разделитель."
+      },
+      {
+        cat: "JS • Мутация краёв списка",
+        title: "48. Очередь и стек: push, pop, shift, unshift, splice",
+        code: "queue.push(\"end\");\nconst last = queue.pop();\nconst first = queue.shift();\nqueue.unshift(\"start\");\nqueue.splice(2, 1);",
+        enSpeech: "push, pop, shift, unshift, splice.",
+        ruSpeech: "Пять команд, которые напрямую меняют исходный массив. Пуш добавляет элемент в конец, поп забирает последний. Шифт вытаскивает первый элемент из начала очереди, а аншифт ставит новый элемент в самое начало. Сплайс удаляет или вставляет элементы прямо в середину списка по индексу."
+      },
+      {
+        cat: "JS • Уникальные коллекции",
+        title: "49. Коллекция Set: автоматическое удаление дубликатов",
+        code: "const uniqueIds = new Set([1, 2, 2, 3, 3]);\nuniqueIds.add(4);\nconst hasTwo = uniqueIds.has(2);\nconst cleanArray = [...uniqueIds];",
+        enSpeech: "new Set, add, has, delete.",
+        ruSpeech: "Встроенная структура Сет хранит только уникальные значения и мгновенно отбрасывает любые дубликаты. Проверка наличия элемента через метод хэс работает в разы быстрее обычного массива, а через оператор три точки Сет легко превращается обратно в обычный список."
+      },
+      {
+        cat: "JS • Словари ключ-значение",
+        title: "50. Коллекция Map и методы Object.keys / values / entries",
+        code: "const keys = Object.keys(userObj);\nconst vals = Object.values(userObj);\nconst pairs = Object.entries(userObj);",
+        enSpeech: "Object dot keys, Object dot values, Object dot entries.",
+        ruSpeech: "Инструменты для превращения любого объекта в обычный массив, чтобы применить к нему фильтры и перебор. Обджект кейс возвращает список всех имён ключей, вэльюс — список всех значений, а энтрис — список пар ключ и значение."
+      },
+      // drxe1.3.1.5
+      // drxs1.3.1.6 Темы 51-60: Строки, Math, Date, RegExp и приведение типов
+      {
+        cat: "JS • Разрезка и замена строк",
+        title: "51. Методы split, replace и replaceAll",
+        code: "const parts = \"кот, кошка, котик\".split(\", \");\nconst fixed = rawText.replaceAll(\"ё\", \"е\");",
+        enSpeech: "string dot split, replace, replaceAll.",
+        ruSpeech: "Две противоположные операции для текста. Сплит разрезает длинную строку на массив отдельных слов по указанному разделителю, например по запятой с пробелом. А реплэйс олл находит и заменяет все вхождения одного символа или слова на другое по всему тексту."
+      },
+      {
+        cat: "JS • Поиск в строках",
+        title: "52. Методы includes, startsWith, endsWith и padStart",
+        code: "const ok = email.includes(\"@\") && email.endsWith(\".ru\");\nconst timeStr = String(seconds).padStart(2, \"0\");",
+        enSpeech: "includes, startsWith, endsWith, padStart.",
+        ruSpeech: "Быстрые проверки содержимого строки и форматирование. Инклюдс проверяет наличие подстроки в любом месте, стартс виз и эндс виз — совпадение начала или конца. Метод пэд старт дополняет короткую строку нулями спереди до нужной длины, превращая цифру пять в ноль пять для таймера."
+      },
+      {
+        cat: "JS • Приведение типов",
+        title: "53. Перевод между строкой, числом и булевым типом",
+        code: "const num = Number(\"42\");\nconst intVal = parseInt(\"15px\", 10);\nconst str = String(100);\nconst bool = Boolean(value);",
+        enSpeech: "Number, parseInt, String, Boolean.",
+        ruSpeech: "Явное преобразование типов данных. Намбер превращает строку из поля ввода в чистое число для расчётов. Парс инт вытаскивает целое число из начала строки, отбрасывая единицы измерения вроде пикселей. Стринг превращает любое значение в текст, а Булеан — в логическую истину или ложь."
+      },
+      {
+        cat: "JS • Математика Math",
+        title: "54. Округление чисел: round, floor, ceil и trunc",
+        code: "const r = Math.round(4.6);\nconst down = Math.floor(4.9);\nconst up = Math.ceil(4.1);",
+        enSpeech: "Math dot round, Math dot floor, Math dot ceil.",
+        ruSpeech: "Три главных правила округления дробных чисел в объекте Мэс. Раунд округляет по законам арифметики до ближайшего целого. Флор всегда отбрасывает дробную часть вниз, как пол. Сеил всегда округляет вверх до следующего целого числа, как потолок."
+      },
+      {
+        cat: "JS • Случайность и границы",
+        title: "55. Генерация случайных чисел и ограничение диапазона",
+        code: "const randIndex = Math.floor(Math.random() * words.length);\nconst clamped = Math.max(0, Math.min(100, currentVal));",
+        enSpeech: "Math dot random, Math dot max, Math dot min.",
+        ruSpeech: "Формулы случайного выбора и жёстких границ. Мэс рэндом выдаёт случайную дробь от нуля до единицы; умножая её на длину списка и округляя вниз через флор, мы получаем случайный индекс слова. Связка мэс макс и мэс мин зажимает любое число строго в коридоре от нуля до ста."
+      },
+      {
+        cat: "JS • Дата и время",
+        title: "56. Работа со временем: Date.now и объект Date",
+        code: "const startMs = Date.now();\nconst now = new Date();\nconst hours = now.getHours();",
+        enSpeech: "Date dot now, new Date, getHours, getMinutes.",
+        ruSpeech: "Измерение времени и дат. Вызов Дейт нау возвращает текущее время в миллисекундах одним большим числом — разность двух таких чисел точно показывает, сколько миллисекунд пользователь думал над ответом. Объект нью Дейт позволяет достать текущий час, минуту, день или год."
+      },
+      {
+        cat: "JS • Регулярные выражения",
+        title: "57. Поиск и очистка по шаблону RegExp",
+        code: "const onlyLetters = raw.replace(/[^a-zA-Zа-яА-Я]/g, \"\");\nconst hasDigits = /\\d+/.test(userInput);",
+        enSpeech: "regular expression, replace, test.",
+        ruSpeech: "Регулярные выражения задают строгий шаблон поиска внутри текста между двумя косыми чертами. Метод тест проверяет, соответствует ли строка шаблону, например есть ли в ней цифры. А связка с реплэйс позволяет одним махом вырезать из ответа пользователя все лишние знаки препинания."
+      },
+      {
+        cat: "JS • Формат JSON",
+        title: "58. Упаковка в текст JSON.stringify и распаковка JSON.parse",
+        code: "const jsonText = JSON.stringify(stateObj, null, 2);\nconst restoredObj = JSON.parse(jsonText);",
+        enSpeech: "JSON dot stringify, JSON dot parse.",
+        ruSpeech: "Две главные команды обмена данными. Джейсон стрингифай превращает живой объект из оперативки в стандартную текстовую строку для отправки по сети или записи на диск. Джейсон парс выполняет обратную операцию, восстанавливая из текста полноценный объект."
+      },
+      {
+        cat: "JS • Классы и ООП",
+        title: "59. Создание чертежа объектов: class, constructor и this",
+        code: "class Pet {\n  constructor(name) {\n    this.name = name;\n    this.hunger = 0;\n  }\n  feed() { this.hunger = 0; }\n}",
+        enSpeech: "class, constructor, this keyword, method.",
+        ruSpeech: "Класс — это шаблон-чертёж для создания однотипных объектов, например питомцев в приюте. Метод конструктор запускается автоматически при создании нового экземпляра через слово нью. Ключевое слово зис внутри класса всегда указывает на конкретный созданный объект и его собственные поля."
+      },
+      {
+        cat: "JS • Асинхронность",
+        title: "60. Ожидание долгих операций: Promise, async и await",
+        code: "async function loadDatabase(url) {\n  const response = await fetch(url);\n  const data = await response.json();\n  return data;\n}",
+        enSpeech: "async function, await, Promise.",
+        ruSpeech: "Асинхронная связка для операций, которые занимают время, таких как скачивание файлов или чтение микрофона. Слово эйсинк перед функцией разрешает использовать внутри неё команду эвейт. Эвейт ставит выполнение строки на паузу до получения результата, но не замораживает интерфейс браузера."
+      },
+      // drxe1.3.1.6
+
+      // drxs1.3.1.7 Темы 61-70: Глубокий DOM-пульт браузера и управление тегами
+      {
+        cat: "Web API • Поиск в DOM",
+        title: "61. Универсальный поиск: querySelector и querySelectorAll",
+        code: "const firstBtn = document.querySelector(\".card .btn-primary\");\nconst allScreens = document.querySelectorAll(\".screen\");\nconst parentBox = firstBtn.closest(\".card\");",
+        enSpeech: "querySelector, querySelectorAll, closest.",
+        ruSpeech: "Три мощных поисковика по дереву страницы с использованием синтаксиса CSS. Квери селектор находит первый подходящий элемент. Квери селектор олл возвращает список всех совпавших элементов. Метод клозест поднимается вверх от дочернего элемента и находит ближайшего родителя с нужным классом."
+      },
+      {
+        cat: "Web API • Создание элементов",
+        title: "62. Рождение новых тегов в памяти: createElement и append",
+        code: "const li = document.createElement(\"li\");\nli.textContent = \"Новое слово\";\nli.className = \"word-row\";\nulList.append(li);",
+        enSpeech: "document dot createElement, textContent, append.",
+        ruSpeech: "Динамическая сборка интерфейса на лету. Команда криэйт элемент создаёт новый HTML-тег в оперативной памяти. Затем мы заполняем его текстом и классом, а метод аппенд вставляет готовый узел внутрь родительского списка на экране."
+      },
+      {
+        cat: "Web API • Удаление и разметка",
+        title: "63. Массовая вставка HTML и удаление элементов",
+        code: "listEl.innerHTML = \"<li>Пункт 1</li><li>Пункт 2</li>\";\noldCard.remove();",
+        enSpeech: "innerHTML, element dot remove.",
+        ruSpeech: "Два быстрых рычага перестройки дерева. Свойство иннер хтмл заменяет всю внутреннюю разметку контейнера одним куском текста с тегами — удобно для быстрой отрисовки списков. Метод ремув полностью вырезает сам элемент вместе со всеми его детьми из памяти страницы."
+      },
+      {
+        cat: "Web API • Классы CSS",
+        title: "64. Полный пульт classList: add, remove, toggle, contains",
+        code: "box.classList.add(\"active\");\nbox.classList.remove(\"hidden\");\nbox.classList.toggle(\"open\");\nconst isOpen = box.classList.contains(\"open\");",
+        enSpeech: "classList add, remove, toggle, contains.",
+        ruSpeech: "Четыре команды управления классами элемента. Эдд добавляет класс, ремув удаляет. Метод тогл работает как выключатель света: если класса нет — добавит, если уже есть — снимет. Метод контейнс проверяет, висит ли сейчас этот класс на элементе."
+      },
+      {
+        cat: "Web API • Атрибуты и Data-метки",
+        title: "65. Чтение и запись атрибутов: getAttribute, setAttribute, dataset",
+        code: "imgEl.setAttribute(\"src\", \"cat2.png\");\nconst altText = imgEl.getAttribute(\"alt\");\nconst targetId = btnEl.dataset.target;",
+        enSpeech: "setAttribute, getAttribute, dataset.",
+        ruSpeech: "Управление атрибутами тега. Сет атрибут записывает любое свойство прямо в тег, гет атрибут считывает его обратно. А встроенный объект датасет даёт прямой доступ ко всем пользовательским меткам вида дата дефис имя, превращая их в обычные поля объекта."
+      },
+      {
+        cat: "Web API • Прямые стили",
+        title: "66. Изменение CSS-свойств из JS через element.style",
+        code: "barEl.style.width = \"75%\";\nbarEl.style.backgroundColor = \"#10B981\";\nbarEl.style.setProperty(\"--accent\", \"#38BDF8\");",
+        enSpeech: "element dot style, setProperty.",
+        ruSpeech: "Прямое управление оформлением отдельного элемента. Свойство стайл позволяет задать ширину или цвет напрямую в пикселях или процентах, причём имена свойств с дефисом пишутся слитно с заглавной буквы. Метод сет проперти меняет значение CSS-переменной прямо на ходу."
+      },
+      {
+        cat: "Web API • Поля ввода",
+        title: "67. Работа с формой: value, checked, focus и select",
+        code: "const text = inputEl.value;\ninputEl.value = \"\";\nconst isOn = checkboxEl.checked;\ninputEl.focus();\ninputEl.select();",
+        enSpeech: "input value, checked, focus, select.",
+        ruSpeech: "Полный контроль над полями ввода. Свойство вэлью считывает введённый пользователем текст или очищает поле пустыми кавычками. У галочек и переключателей состояние проверяется через свойство чект. Команды фокус и селект ставят мигающий курсор в поле и выделяют текст для мгновенной замены."
+      },
+      {
+        cat: "Web API • Координаты и прокрутка",
+        title: "68. Размеры экрана на экране и плавная прокрутка",
+        code: "const rect = box.getBoundingClientRect();\nconsole.log(rect.width, rect.top);\nitemEl.scrollIntoView({ behavior: \"smooth\", block: \"nearest\" });",
+        enSpeech: "getBoundingClientRect, scrollIntoView.",
+        ruSpeech: "Измерение геометрии и управление скроллом. Метод гет баундинг клиент рект возвращает точные координаты и размеры прямоугольника элемента в пикселях относительно видимого окна. Метод скролл инту вью плавно прокручивает список так, чтобы нужный элемент оказался в поле зрения."
+      },
+      {
+        cat: "Web API • События и делегирование",
+        title: "69. Объект события event: target, preventDefault и stopPropagation",
+        code: "form.addEventListener(\"submit\", (e) => {\n  e.preventDefault();\n  const clicked = e.target.closest(\"button\");\n});",
+        enSpeech: "event preventDefault, event target, stopPropagation.",
+        ruSpeech: "Управление поведением браузера при событиях. Команда привент дефолт отменяет стандартную реакцию браузера, например перезагрузку страницы при отправке формы. Свойство ивент таргет показывает, на какой именно вложенный элемент нажал палец или мышь."
+      },
+      {
+        cat: "Web API • Жизненный цикл окна",
+        title: "70. Загрузка страницы, видимость вкладки и буфер обмена",
+        code: "window.addEventListener(\"DOMContentLoaded\", () => initApp());\ndocument.addEventListener(\"visibilitychange\", () => {\n  if (document.hidden) pauseAudio();\n});\nawait navigator.clipboard.writeText(\"Скопировано!\");",
+        enSpeech: "DOMContentLoaded, visibilitychange, document dot hidden, navigator clipboard.",
+        ruSpeech: "Системные события окна браузера. Событие дом контент лоадед срабатывает в ту миллисекунду, когда вся HTML-разметка прочитана в память и готова к работе. Событие визибилити чэйндж ловит сворачивание браузера или блокировку экрана телефона, а навигатор клипборд копирует текст в системный буфер обмена."
+      },
+      // drxe1.3.1.7
+
+
+      // drxs1.3.1.8 Темы 71-80: Графика Canvas, звук, речь, микрофон и криптография
+      {
+        cat: "Web API • Холст 2D Фигуры",
+        title: "71. Рисование контуров, линий и кругов на Canvas",
+        code: "const ctx = canvas.getContext(\"2d\");\nctx.strokeStyle = \"#10B981\";\nctx.lineWidth = 3;\nctx.beginPath();\nctx.arc(60, 60, 25, 0, Math.PI * 2);\nctx.stroke();",
+        enSpeech: "getContext 2d, strokeStyle, beginPath, arc, stroke.",
+        ruSpeech: "Векторное рисование по точкам на пиксельном холсте. Строук стайл задаёт цвет обводки, а лайн видс — толщину линии. Бегин пас открывает новый контур. Команда арк строит дугу или полный круг по координатам центра, радиусу и углам в радианах, а строук обводит контур на экране."
+      },
+      {
+        cat: "Web API • Холст 2D Текст и Картинки",
+        title: "72. Вывод шрифтов и спрайтов через drawImage",
+        code: "ctx.fillStyle = \"#E6EDF5\";\nctx.font = \"bold 20px sans-serif\";\nctx.fillText(\"Мяу!\", 40, 30);\nctx.drawImage(spriteImg, 0, 0, 64, 64, 10, 10, 128, 128);",
+        enSpeech: "fillStyle, font, fillText, drawImage.",
+        ruSpeech: "Вывод надписей и готовых картинок-спрайтов на холст. Фил текст печатает строку в заданных координатах выбранным шрифтом и цветом. Команда дроу имэдж с девятью параметрами вырезает нужный кадр из общего атласа спрайтов и рисует его в заданном месте и масштабе."
+      },
+      {
+        cat: "Web API • Плавная анимация",
+        title: "73. Игровой цикл через requestAnimationFrame",
+        code: "function animate(timestamp) {\n  ctx.clearRect(0, 0, canvas.width, canvas.height);\n  updatePhysics();\n  requestAnimationFrame(animate);\n}\nrequestAnimationFrame(animate);",
+        enSpeech: "requestAnimationFrame, clearRect.",
+        ruSpeech: "Профессиональный цикл анимации, синхронизированный с частотой обновления экрана монитора. В отличие от простого таймера, реквест анимейшн фрейм вызывает отрисовку ровно шестьдесят или сто двадцать раз в секунду перед тем, как видеокарта заберёт кадр, и ставится на паузу при сворачивании вкладки."
+      },
+      {
+        cat: "Web API • Синтез звука",
+        title: "74. Генератор чиптюн-звука: AudioContext и Oscillator",
+        code: "const audioCtx = new AudioContext();\nconst osc = audioCtx.createOscillator();\nconst gain = audioCtx.createGain();\nosc.connect(gain);\ngain.connect(audioCtx.destination);\nosc.start();\nosc.stop(audioCtx.currentTime + 0.2);",
+        enSpeech: "new AudioContext, createOscillator, createGain, connect, destination.",
+        ruSpeech: "Программный синтезатор звука без аудиофайлов. Аудио контекст создаёт виртуальную студию. Осциллятор генерирует звуковую волну заданной частоты в герцах, а узел гейн управляет громкостью. Через метод коннект они соединяются в цепочку к динамикам дестинейшн."
+      },
+      {
+        cat: "Web API • Синтез речи",
+        title: "75. Озвучка текста голосом ОС: speechSynthesis",
+        code: "const utter = new SpeechSynthesisUtterance(\"Hello!\");\nutter.lang = \"en-US\";\nutter.rate = 1.0;\nutter.onend = () => console.log(\"Дочитал\");\nwindow.speechSynthesis.speak(utter);",
+        enSpeech: "SpeechSynthesisUtterance, lang, rate, onend, speechSynthesis speak.",
+        ruSpeech: "Встроенный диктор браузера. Объект аттеранс упаковывает фразу, код языка и скорость речи. Событие он энд срабатывает в ту секунду, когда диктор договорил последнее слово, что позволяет автоматически запускать следующую карточку потоком."
+      },
+      {
+        cat: "Web API • Запись микрофона",
+        title: "76. Доступ к микрофону: getUserMedia и MediaRecorder",
+        code: "const stream = await navigator.mediaDevices.getUserMedia({ audio: true });\nconst recorder = new MediaRecorder(stream);\nrecorder.ondataavailable = (e) => chunks.push(e.data);\nrecorder.start();",
+        enSpeech: "navigator mediaDevices getUserMedia, new MediaRecorder, ondataavailable.",
+        ruSpeech: "Захват голоса с микрофона по защищённому протоколу. Гет юзер медиа запрашивает разрешение у пользователя и открывает поток аудиоданных. Медиа рекордер записывает этот поток кусочками в массив чанков, из которых потом склеивается готовый аудиофайл."
+      },
+      {
+        cat: "Web API • Работа с файлами в памяти",
+        title: "77. Упаковка байтов в Blob и временная ссылка URL",
+        code: "const blob = new Blob(chunks, { type: \"audio/webm\" });\nconst tempUrl = URL.createObjectURL(blob);\naudioPlayer.src = tempUrl;",
+        enSpeech: "new Blob, URL dot createObjectURL.",
+        ruSpeech: "Превращение сырых массивов байтов в виртуальный файл в оперативной памяти. Конструктор Блоб склеивает куски записи в единый бинарный объект, а метод криэйт обджект юрл создаёт для него временный адрес в памяти, который можно сразу передать в аудиоплеер или ссылку для скачивания."
+      },
+      {
+        cat: "Web API • Криптография",
+        title: "78. Аппаратное шифрование AES-GCM через Web Crypto",
+        code: "const key = await crypto.subtle.generateKey(\n  { name: \"AES-GCM\", length: 256 }, true, [\"encrypt\", \"decrypt\"]\n);\nconst iv = crypto.getRandomValues(new Uint8Array(12));\nconst cipher = await crypto.subtle.encrypt({ name: \"AES-GCM\", iv }, key, bytes);",
+        enSpeech: "crypto subtle generateKey, getRandomValues, encrypt.",
+        ruSpeech: "Встроенный криптографический модуль браузера на уровне ядра. Генерейт кей создаёт случайный двухсотпятидесятишестибитный ключ. Гет рэндом вэльюс генерирует случайный вектор инициализации, а метод энкрипт шифрует массив байтов без подключения внешних библиотек."
+      },
+      {
+        cat: "Web API • Сетевые запросы POST",
+        title: "79. Отправка JSON-данных на сервер через fetch",
+        code: "const res = await fetch(\"/api/pitch\", {\n  method: \"POST\",\n  headers: { \"Content-Type\": \"application/json\" },\n  body: JSON.stringify({ prompt: \"Привет\" })\n});",
+        enSpeech: "fetch method POST, headers Content-Type, body JSON stringify.",
+        ruSpeech: "Отправка данных на облачный сервер. Вторым аргументом в команду фетч передаётся объект настроек: метод ПОСТ для отправки, заголовок с указанием формата Джейсон и само тело запроса, упакованное в строку."
+      },
+      {
+        cat: "Web API • Датчики устройства",
+        title: "80. Вибрация, удержание экрана и батарея",
+        code: "if (\"vibrate\" in navigator) navigator.vibrate([100, 50, 100]);\nconst lock = await navigator.wakeLock.request(\"screen\");",
+        enSpeech: "navigator vibrate, navigator wakeLock request screen.",
+        ruSpeech: "Прямое управление аппаратными возможностями смартфона. Команда вайбрейт запускает вибромотор по заданному ритму в миллисекундах при ошибке ответа. А команда вейк лок запрещает экрану телефона автоматически гаснуть во время длительной лекции или тренировки."
+      },
+      // drxe1.3.1.8
+
+      // drxs1.3.1.9 Темы 81-90: Архитектура PWA, Service Worker, кэш и база IndexedDB
+      {
+        cat: "PWA • Паспорт приложения",
+        title: "81. Файл manifest.json: установка на экран «Домой»",
+        code: "{\n  \"name\": \"LinguoZavr\",\n  \"short_name\": \"LZavr\",\n  \"start_url\": \"./index.html\",\n  \"display\": \"standalone\",\n  \"background_color\": \"#0B0E14\"\n}",
+        enSpeech: "manifest json, short_name, start_url, display standalone.",
+        ruSpeech: "Паспорт прогрессивного веб-приложения в формате Джейсон. Поле шорт нейм задаёт подпись под иконкой на рабочем столе телефона. Старт юрл указывает входной файл. А значение стэндэлоун убирает адресную строку браузера, превращая сайт в полноценное полноэкранное приложение."
+      },
+      {
+        cat: "PWA • Регистрация диспетчера",
+        title: "82. Регистрация фонового Service Worker в app.js",
+        code: "if (\"serviceWorker\" in navigator) {\n  window.addEventListener(\"load\", () => {\n    navigator.serviceWorker.register(\"./sw.js\");\n  });\n}",
+        enSpeech: "navigator serviceWorker register.",
+        ruSpeech: "Подключение фонового диспетчера сети. Сначала проверяем, поддерживает ли браузер технологию сервис воркер, а затем после полной загрузки страницы регистрируем отдельный файл эс вэ точка джей эс, который будет работать в фоне даже без открытой вкладки."
+      },
+      {
+        cat: "PWA • Установка в кэш",
+        title: "83. Событие install и сохранение файлов в Cache API",
+        code: "self.addEventListener(\"install\", (e) => {\n  e.waitUntil(\n    caches.open(\"v1\").then(cache => cache.addAll([\"./\", \"./app.js\"]))\n  );\n});",
+        enSpeech: "self addEventListener install, waitUntil, caches open, addAll.",
+        ruSpeech: "Первый этап жизни сервис воркера — установка в память телефона. Слово селф ссылается на самого фонового работника. Команда вейт антил не даёт системе усыпить его, пока кэшес опен не откроет хранилище и команда эдд олл не скачает туда все указанные файлы проекта для работы без интернета."
+      },
+      {
+        cat: "PWA • Перехватчик сети",
+        title: "84. Событие fetch: отдача файлов из кэша без интернета",
+        code: "self.addEventListener(\"fetch\", (e) => {\n  e.respondWith(\n    caches.match(e.request).then(cached => cached || fetch(e.request))\n  );\n});",
+        enSpeech: "fetch event, respondWith, caches match.",
+        ruSpeech: "Главный механизм офлайн-режима. Когда страница запрашивает любой файл или картинку, сервис воркер перехватывает запрос в событии фетч. Метод кэшес матч ищет копию на диске телефона: если файл уже в кэше — отдаёт его мгновенно без сети, если нет — идёт в интернет."
+      },
+      {
+        cat: "PWA • Обновление версий",
+        title: "85. Событие activate и очистка старого кэша",
+        code: "self.addEventListener(\"activate\", (e) => {\n  e.waitUntil(\n    caches.keys().then(keys => Promise.all(\n      keys.filter(k => k !== \"v2\").map(k => caches.delete(k))\n    ))\n  );\n});",
+        enSpeech: "activate event, caches keys, caches delete.",
+        ruSpeech: "Зачистка устаревших версий приложения при обновлении. Когда выходит новая версия кэша, событие активитейт получает список всех старых хранилищ через кэшес кейс, отфильтровывает неактуальные имена и удаляет их с диска телефона через кэшес делит."
+      },
+      {
+        cat: "PWA • Большая база данных",
+        title: "86. Локальная база IndexedDB для тысяч записей и аудио",
+        code: "const req = indexedDB.open(\"LinguoDB\", 1);\nreq.onupgradeneeded = (e) => {\n  const db = e.target.result;\n  db.createObjectStore(\"audioFiles\", { keyPath: \"id\" });\n};",
+        enSpeech: "indexedDB open, onupgradeneeded, createObjectStore.",
+        ruSpeech: "В отличие от простого локал сторадж, который вмещает лишь пять мегабайт текста, Индекст Ди Би — это полноценная встроенная база данных браузера на сотни мегабайт. В ней можно хранить огромные словари, прогресс и целые аудиозаписи прямо на устройстве."
+      },
+      {
+        cat: "PWA • Статус сети",
+        title: "87. Отслеживание потери и возврата интернета",
+        code: "const isOnline = navigator.onLine;\nwindow.addEventListener(\"online\", () => syncData());\nwindow.addEventListener(\"offline\", () => showOfflineBadge());",
+        enSpeech: "navigator onLine, online event, offline event.",
+        ruSpeech: "Мгновенная реакция на состояние связи. Свойство навигатор онлайн возвращает правду или ложь в текущую секунду. А события онлайн и офлайн автоматически срабатывают при включении авиарежима или появлении вай-фая."
+      },
+      {
+        cat: "Web API • Отслеживание видимости",
+        title: "88. Ленивая подгрузка при прокрутке: IntersectionObserver",
+        code: "const obs = new IntersectionObserver((entries) => {\n  entries.forEach(en => { if (en.isIntersecting) loadImg(en.target); });\n});\nobs.observe(cardEl);",
+        enSpeech: "new IntersectionObserver, isIntersecting, observe.",
+        ruSpeech: "Умный наблюдатель за появлением элементов на экране без тормозов при прокрутке. Интерсекшн обзервер следит за карточкой и сам вызывает функцию только в тот момент, когда карточка реально въехала в видимую область дисплея."
+      },
+      {
+        cat: "Web API • Параллельные запросы",
+        title: "89. Одновременная загрузка нескольких файлов: Promise.all",
+        code: "const [wordsData, petsData] = await Promise.all([\n  fetch(\"words.json\").then(r => r.json()),\n  fetch(\"pets.json\").then(r => r.json())\n]);",
+        enSpeech: "Promise dot all, parallel fetch.",
+        ruSpeech: "Запуск нескольких сетевых загрузок одновременно вместо ожидания по очереди. Промис олл принимает массив задач и ждёт, пока завершатся все сразу, возвращая готовые результаты в едином массиве в два раза быстрее."
+      },
+      {
+        cat: "Web API • Адресная строка",
+        title: "90. Чтение параметров из URL через URLSearchParams",
+        code: "const params = new URLSearchParams(window.location.search);\nconst setNum = params.get(\"set\") || \"1\";",
+        enSpeech: "new URLSearchParams, window location search, params get.",
+        ruSpeech: "Разбор параметров, переданных в адресной строке после вопросительного знака. Юрл сёрч парамс автоматически разбирает строку адреса на удобный словарь, откуда нужный параметр достаётся методом гет."
+      },
+      // drxe1.3.1.9
+      // drxs1.3.1.10 Темы 91-100: Фундамент CSS3 — селекторы, Box Model и переменные
+      {
+        cat: "CSS • Селекторы",
+        title: "91. Правила обращения к тегам, классам и ID в CSS",
+        code: "button { cursor: pointer; }\n.card { background: #151A23; }\n#screen-splash { display: flex; }\n.card > p { color: #E6EDF5; }",
+        enSpeech: "tag selector, class dot, id hash, child combinator.",
+        ruSpeech: "Четыре главных способа выбрать элементы для покраски. Имя тега без символов применяет стиль ко всем таким тегам. Точка перед именем выбирает все элементы с указанным классом. Решётка обращается к одному уникальному айди. А угловая скобка больше выбирает только прямых детей внутри родителя."
+      },
+      {
+        cat: "CSS • Блочная модель",
+        title: "92. Сброс отступов и честные размеры: box-sizing border-box",
+        code: "* {\n  box-sizing: border-box;\n  margin: 0;\n  padding: 0;\n}",
+        enSpeech: "universal selector, box-sizing border-box, margin, padding.",
+        ruSpeech: "Обязательный стартовый сброс в начале любого файла стилей. Звёздочка выбирает абсолютно все теги на странице. Свойство бокс сайзинг бордер бокс заставляет браузер включать толщину рамок и внутренних отступов внутрь заданной ширины блока, чтобы карточки не распирало за пределы экрана."
+      },
+      {
+        cat: "CSS • Внутренние и внешние отступы",
+        title: "93. Разница между padding, border и margin",
+        code: ".box {\n  padding: 16px 20px;\n  border: 2px solid #263042;\n  border-radius: 14px;\n  margin: 0 auto;\n}",
+        enSpeech: "padding, border solid, border-radius, margin auto.",
+        ruSpeech: "Три слоя вокруг содержимого прямоугольника. Пэддинг — это внутренний воздух между текстом и рамкой кнопки. Бордер рисует саму рамку, а бордер радиус скругляет её углы. Марджин задаёт внешний отступ от соседей, причём запись ноль авто центрирует блок по горизонтали."
+      },
+      {
+        cat: "CSS • Переменные темы",
+        title: "94. Глобальная палитра цветов через :root и var()",
+        code: ":root {\n  --bg-main: #0B0E14;\n  --accent: #10B981;\n}\nbody {\n  background: var(--bg-main);\n  color: var(--accent);\n}",
+        enSpeech: "colon root, custom property double dash, var function.",
+        ruSpeech: "Единый пульт управления цветами всего приложения. В псевдоклассе рут задаются переменные, начинающиеся с двойного дефиса. Дальше в любом месте файла мы подставляем их через функцию вар, что позволяет перекрасить весь дизайн из светлой темы в тёмную заменой пяти строк."
+      },
+      {
+        cat: "CSS • Адаптивные единицы",
+        title: "95. Размеры экрана: px, %, rem, vw и dvh",
+        code: ".app {\n  width: 100%;\n  max-width: 480px;\n  min-height: 100dvh;\n  font-size: 1.1rem;\n}",
+        enSpeech: "pixels, percent, rem, dvh dynamic viewport height.",
+        ruSpeech: "Единицы измерения для разных экранов. Пиксели задают жёсткий размер. Проценты считаются от ширины родителя. Рем привязан к базовому размеру шрифта страницы. А единица дэ вэ аш означает сто процентов реальной высоты экрана смартфона с учётом выезжающих панелей браузера."
+      },
+      {
+        cat: "CSS • Цвета и прозрачность",
+        title: "96. Форматы цвета: HEX, RGBA и градиенты",
+        code: ".panel {\n  background: rgba(21, 26, 35, 0.85);\n  border-color: #38BDF8;\n  background-image: linear-gradient(135deg, #10B981, #38BDF8);\n}",
+        enSpeech: "hex color, rgba alpha channel, linear-gradient.",
+        ruSpeech: "Способы задания цвета и заливки. Формат хекс через решётку кодирует красный, зелёный и синий каналы шестнадцатеричными числами. Функция эр джи би эй добавляет четвёртый канал альфа для полупрозрачности от нуля до единицы. А линеар градиент создаёт плавный переход между цветами под нужным углом."
+      },
+      {
+        cat: "CSS • Типографика",
+        title: "97. Управление шрифтами: size, weight, line-height и align",
+        code: ".word-text {\n  font-family: system-ui, sans-serif;\n  font-size: 24px;\n  font-weight: 800;\n  line-height: 1.4;\n  text-align: center;\n}",
+        enSpeech: "font-family, font-size, font-weight, line-height, text-align.",
+        ruSpeech: "Настройка читаемости текста. Фонт фэмили выбирает системный шрифт без засечек. Фонт вейт задаёт жирность от четырёхсот для обычного текста до восьмисот для заголовков. Лайн хейт регулирует межстрочный интервал, а текст элайн выравнивает строки по центру или краям."
+      },
+      {
+        cat: "CSS • Тени и глубина",
+        title: "98. Объём карточек и свечение: box-shadow и text-shadow",
+        code: ".glow-card {\n  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);\n  text-shadow: 0 0 10px rgba(16, 185, 129, 0.6);\n}",
+        enSpeech: "box-shadow, text-shadow, blur radius.",
+        ruSpeech: "Создание визуальной глубины и неонового свечения. Свойство бокс шэдоу отбрасывает тень от прямоугольника карточки, принимая сдвиг по горизонтали, сдвиг по вертикали, радиус размытия и цвет. Текст шэдоу делает то же самое для букв."
+      },
+      {
+        cat: "CSS • Переполнение и скролл",
+        title: "99. Обрезка лишнего и прокрутка длинных списков: overflow",
+        code: ".scroll-list {\n  max-height: 240px;\n  overflow-y: auto;\n  overflow-x: hidden;\n}",
+        enSpeech: "max-height, overflow-y auto, overflow-x hidden.",
+        ruSpeech: "Контроль контента, который не помещается в границы блока. Свойство оверфлоу игрек авто автоматически включает вертикальную полосу прокрутки, как только список превысит двести сорок пикселей высоты, а оверфлоу икс хидден наглухо отрезает случайную горизонтальную прокрутку."
+      },
+      {
+        cat: "CSS • Режимы отображения",
+        title: "100. Поведение в потоке: display block, inline-block и none",
+        code: ".hidden { display: none !important; }\n.badge { display: inline-block; padding: 4px 8px; }",
+        enSpeech: "display none, display inline-block, important.",
+        ruSpeech: "Управление участием элемента в раскладке страницы. Дисплей нан полностью выключает элемент из расчёта геометрии — он исчезает с экрана и не занимает места. Инлайн блок позволяет элементу стоять в одной строке с текстом, но при этом принимать размеры и отступы как полноценный прямоугольник."
+      },
+      // drxe1.3.1.10
+      // drxs1.3.1.11 Темы 101-110: Раскладки Flexbox, Grid и позиционирование слоёв
+      {
+        cat: "CSS • Flexbox Выравнивание",
+        title: "101. Управляемый контейнер Flexbox: row, column и gap",
+        code: ".row-box {\n  display: flex;\n  flex-direction: row;\n  justify-content: space-between;\n  align-items: center;\n  gap: 12px;\n}",
+        enSpeech: "display flex, flex-direction, justify-content space-between, align-items center, gap.",
+        ruSpeech: "Главный инструмент раскладки элементов в одну линию. Дисплей флекс включает гибкий контейнер. Флекс дирекшн задаёт ось: в ряд или в колонку. Джастифай контент распределяет элементы вдоль главной оси, например расталкивая их по краям через спэйс битвин. Элайн айтемс выравнивает поперёк оси, а гэп задаёт ровный зазор между соседями."
+      },
+      {
+        cat: "CSS • Flexbox Перенос и рост",
+        title: "102. Гибкое сжатие, растяжение и перенос: flex: 1 и flex-wrap",
+        code: ".tags-wrap {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px;\n}\n.grow-input {\n  flex: 1;\n}",
+        enSpeech: "flex-wrap wrap, flex grow one.",
+        ruSpeech: "Управление поведением элементов при нехватке места. Свойство флекс рэп разрешает кнопкам или тегам аккуратно переноситься на следующую строку, если они упёрлись в край экрана телефона. А свойство флекс один заставляет поле ввода растянуться и занять всё свободное место в строке."
+      },
+      {
+        cat: "CSS • Сетка CSS Grid",
+        title: "103. Двумерная сетка карточек: display grid и repeat",
+        code: ".cards-grid {\n  display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  gap: 14px;\n}",
+        enSpeech: "display grid, grid-template-columns, repeat, fraction unit fr.",
+        ruSpeech: "Двумерная табличная сетка для галерей, питомцев и кнопок меню. Дисплей грид включает режим сетки. Команда репит два и один эф эр делит ширину экрана на две идеально равные колонки без ручного высчитывания процентов."
+      },
+      {
+        cat: "CSS • Адаптивная сетка без медиазапросов",
+        title: "104. Автоподбор колонок под любой экран: auto-fit и minmax",
+        code: ".auto-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));\n  gap: 12px;\n}",
+        enSpeech: "auto-fit, minmax.",
+        ruSpeech: "Умная формула резиновой сетки. Связка авто фит и минмакс приказывает браузеру самому ставить в ряд столько карточек шириной не меньше ста пятидесяти пикселей, сколько влезет в текущий экран: на телефоне встанут две колонки, а на широком мониторе компьютера — четыре."
+      },
+      {
+        cat: "CSS • Относительное позиционирование",
+        title: "105. Якорь для слоёв: position relative",
+        code: ".cat-stage {\n  position: relative;\n  width: 240px;\n  height: 180px;\n}",
+        enSpeech: "position relative.",
+        ruSpeech: "Относительное позиционирование превращает обычный блок в систему координат для вложенных в него плавающих элементов. Сам блок остаётся на своём законном месте в общем потоке, но его левый верхний угол становится точкой ноль ноль для всех детей с абсолютным позиционированием."
+      },
+      {
+        cat: "CSS • Абсолютное наложение",
+        title: "106. Слой поверх карточки: position absolute и inset",
+        code: ".scratch-overlay {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n}",
+        enSpeech: "position absolute, inset zero, pointer-events none.",
+        ruSpeech: "Вырывание слоя из обычного потока для наложения поверх картинки или карточки. Позишн абсолют с записью инсет ноль растягивает слой от края до края родителя. А свойство поинтер ивентс нан делает слой прозрачным для кликов, чтобы палец нажимал на кнопки, лежащие под ним."
+      },
+      {
+        cat: "CSS • Фиксация на экране",
+        title: "107. Плавающие кнопки и модальные экраны: position fixed",
+        code: ".menu-paw {\n  position: fixed;\n  top: 12px;\n  right: 12px;\n  z-index: 90;\n}",
+        enSpeech: "position fixed, top, right, z-index.",
+        ruSpeech: "Приклеивание элемента прямо к стеклу окна браузера. Позишн фиксед удерживает кнопку в правом верхнем углу экрана даже при прокрутке длинного списка. Свойство зет индекс задаёт номер этажа: чем больше число, тем выше слой лежит над остальными элементами."
+      },
+      {
+        cat: "CSS • Липкие заголовки",
+        title: "108. Прилипающая шапка при прокрутке: position sticky",
+        code: ".sticky-header {\n  position: sticky;\n  top: 0;\n  background: #151A23;\n  z-index: 20;\n}",
+        enSpeech: "position sticky, top zero.",
+        ruSpeech: "Гибрид обычного и фиксированного поведения. Пока пользователь не докрутил список до элемента, шапка движется вместе со страницей; но как только она касается верхнего края экрана топ ноль, она прилипает к нему и остаётся на виду."
+      },
+      {
+        cat: "CSS • Псевдоклассы состояний",
+        title: "109. Реакция интерфейса на наведение, нажатие и фокус",
+        code: "button:hover { filter: brightness(1.15); }\nbutton:active { transform: scale(0.96); }\ninput:focus { border-color: #38BDF8; outline: none; }",
+        enSpeech: "colon hover, colon active, colon focus, outline none.",
+        ruSpeech: "Псевдоклассы оживляют элементы без джаваскрипта. Ховер срабатывает при наведении курсора мыши. Эктив срабатывает в долю секунды нажатия пальцем или кнопкой мыши, слегка уменьшая кнопку. Фокус подсвечивает рамку поля ввода, когда в нём стоит курсор."
+      },
+      {
+        cat: "CSS • Псевдоэлементы",
+        title: "110. Декоративные элементы через ::before и ::after",
+        code: ".badge::before {\n  content: \"💎 \";\n  font-size: 14px;\n}",
+        enSpeech: "double colon before, double colon after, content property.",
+        ruSpeech: "Псевдоэлементы бифо и афтер позволяют пририсовать декоративную иконку, линию или значок до или после содержимого тега средствами одного CSS, не засоряя разметку лишними пустыми тегами. Обязательным условием их появления является свойство контент."
+      },
+      // drxe1.3.1.11
+
+      // drxs1.3.1.12 Темы 111-120: Трансформации, анимации, адаптив и финальные штрихи CSS
+      {
+        cat: "CSS • Трансформации 2D",
+        title: "111. Сдвиг, поворот и масштаб без пересчёта потока: transform",
+        code: ".dino-jump {\n  transform: translateY(-12px) rotate(-5deg) scale(1.08);\n}",
+        enSpeech: "transform, translateY, rotate, scale.",
+        ruSpeech: "Свойство трансформ двигает, вращает и масштабирует элемент силами видеокарты без сдвига соседних блоков. Транслейт игрек поднимает элемент вверх по вертикали, ротейт поворачивает на заданный угол в градусах, а скейл плавно увеличивает или уменьшает размер."
+      },
+      {
+        cat: "CSS • Плавные переходы",
+        title: "112. Плавное изменение любых свойств: transition",
+        code: ".card-btn {\n  opacity: 0.9;\n  transition: transform 0.15s ease, opacity 0.3s ease;\n}",
+        enSpeech: "transition, duration, ease, opacity.",
+        ruSpeech: "Свойство транзишн превращает резкий скачок любого стиля в плавное движение. В нём указывается имя изменяемого свойства, длительность в секундах и кривая ускорения из, чтобы кнопка мягко пружинила при нажатии, а сплэшскрин плавно растворялся через прозрачность опасити."
+      },
+      {
+        cat: "CSS • Покадровая анимация",
+        title: "113. Бесконечные и сложные анимации: @keyframes и animation",
+        code: "@keyframes pulseGlow {\n  0%, 100% { transform: scale(1); }\n  50% { transform: scale(1.06); }\n}\n.diamond-icon {\n  animation: pulseGlow 2s infinite ease-in-out;\n}",
+        enSpeech: "at keyframes, animation, infinite, ease-in-out.",
+        ruSpeech: "Директива кейфреймс описывает сценарий анимации по ключевым точкам от нуля до ста процентов. Затем свойство анимейшн привязывает этот сценарий к нужному элементу, задаёт время одного цикла и ключевым словом инфинит заставляет анимацию повторяться бесконечно."
+      },
+      {
+        cat: "CSS • Адаптация под экраны",
+        title: "114. Медиазапросы @media под телефон, планшет и ПК",
+        code: "@media (max-width: 480px) {\n  .lesson-title { font-size: 18px; }\n  .top-bar { padding: 10px; }\n}",
+        enSpeech: "at media max-width 480px.",
+        ruSpeech: "Медиазапросы позволяют менять правила оформления в зависимости от ширины дисплея. Условие макс видс четыреста восемьдесят пикселей срабатывает только на экранах смартфонов, автоматически уменьшая слишком крупные шрифты и внутренние отступы."
+      },
+      {
+        cat: "CSS • Подгонка картинок",
+        title: "115. Заполнение рамки без искажения пропорций: object-fit",
+        code: ".pet-photo {\n  width: 100%;\n  height: 180px;\n  object-fit: cover;\n  border-radius: 12px;\n}",
+        enSpeech: "object-fit cover, object-fit contain.",
+        ruSpeech: "Свойство обджект фит решает проблему сплющенных фотографий. Значение кавер аккуратно заполняет всю заданную рамку картинки, обрезая лишние края без искажения лица или питомца. А значение контейн вписывает картинку целиком внутрь рамки с сохранением пропорций."
+      },
+      {
+        cat: "CSS • Фильтры и размытие",
+        title: "116. Стеклянный фон и визуальные эффекты: filter и backdrop-filter",
+        code: ".glass-modal {\n  background: rgba(15, 18, 24, 0.75);\n  backdrop-filter: blur(10px);\n}\n.disabled-card {\n  filter: grayscale(100%) opacity(0.5);\n}",
+        enSpeech: "backdrop-filter blur, filter grayscale.",
+        ruSpeech: "Встроенные графические шейдеры браузера. Бэкдроп фильтр блюр размывает всё, что находится позади полупрозрачного окна, создавая эффект матового стекла. Обычный фильтр с параметром грейскейл мгновенно обесцвечивает картинку, что удобно для закрытых наборов или неактивных карточек."
+      },
+      {
+        cat: "CSS • Мобильный UX и касания",
+        title: "117. Защита от двойного зума и выделения текста: touch-action и user-select",
+        code: "button, .game-zone {\n  touch-action: manipulation;\n  user-select: none;\n  -webkit-tap-highlight-color: transparent;\n}",
+        enSpeech: "touch-action manipulation, user-select none.",
+        ruSpeech: "Обязательная настройка для мобильных веб-приложений. Тач экшн манипулейшн отключает задержку клика и случайное приближение экрана при быстром тапе пальцем по кнопке. Юзер селект нан запрещает случайное синее выделение текста на кнопках, а тэп хайлайт убирает серую вспышку при касании на айфоне."
+      },
+      {
+        cat: "CSS • Безопасные отступы iPhone",
+        title: "118. Учёт чёлки и нижней полоски экрана: env(safe-area-inset)",
+        code: "body {\n  padding-top: env(safe-area-inset-top);\n  padding-bottom: env(safe-area-inset-bottom);\n}",
+        enSpeech: "env safe-area-inset-top, safe-area-inset-bottom.",
+        ruSpeech: "Системная функция энв считывает размеры выреза камеры сверху и полоски домой снизу на современных смартфонах. Добавляя эти значения в отступы тела страницы, мы гарантируем, что кнопки интерфейса никогда не перекроются системными элементами экрана."
+      },
+      {
+        cat: "CSS • Ограничение длинного текста",
+        title: "119. Обрезка длинной строки с троеточием: text-overflow ellipsis",
+        code: ".single-line {\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}",
+        enSpeech: "white-space nowrap, overflow hidden, text-overflow ellipsis.",
+        ruSpeech: "Классическая связка из трёх свойств для аккуратной обрезки слишком длинного заголовка в одну строчку. Вайт спэйс ноурэп запрещает перенос слов на вторую строку, оверфлоу хидден прячет вылезший хвост, а текст оверфлоу эллипсис ставит в конце аккуратное троеточие."
+      },
+      {
+        cat: "Архитектура • Итоговая формула",
+        title: "120. Единый цикл работы любого веб-приложения",
+        code: "// 1. Событие (клик / ввод)\n// 2. Обновление состояния в памяти (JS)\n// 3. Изменение DOM и классов (Web API)\n// 4. Отрисовка пикселей по стилям (Blink + CSS)",
+        enSpeech: "Event, State update, DOM mutation, Render.",
+        ruSpeech: "Финальная формула, объединяющая все сто двадцать конструкций в единую систему. Любое действие пользователя запускает событие в джаваскрипте; код обновляет данные в оперативной памяти, меняет классы или текст в дереве страницы через интерфейс браузера, а движок Блинк по правилам CSS мгновенно перерисовывает изменившийся участок на экране. Поздравляю, база полностью пройдена!"
+      }
+      // drxe1.3.1.12
+
+      // drxe1.3.1
+    ];
+
+    // drxs1.3.2 Движок двуязычной озвучки и автопереключения
+       // drxs1.3.2 Движок двуязычной озвучки и автопереключения
+    let currentIndex = 0;
+    let isPlaying = false;
+    let wakeLock = null;
+    let playToken = 0;
+    let nextTimer = null;
+
+    const btnPlayPause = document.getElementById('btn-play-pause');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const selSpeed = document.getElementById('sel-speed');
+    const lblCategory = document.getElementById('lbl-category');
+    const lblTitle = document.getElementById('lbl-title');
+    const boxCode = document.getElementById('box-code');
+    const boxExplain = document.getElementById('box-explain');
+    const statusDot = document.getElementById('status-dot');
+    const lblStatus = document.getElementById('lbl-status');
+    const progressFill = document.getElementById('progress-fill');
+    const progressLabel = document.getElementById('progress-label');
+    const playlistEl = document.getElementById('playlist');
+
+    function renderPlaylist() {
+      playlistEl.innerHTML = LESSONS.map((item, idx) => {
+        const cls = idx === currentIndex ? 'playlist-item current' : 'playlist-item';
+        return '<div class="' + cls + '" data-idx="' + idx + '"><span>' + item.title + '</span><small>' + item.cat + '</small></div>';
+      }).join('');
+
+      playlistEl.querySelectorAll('.playlist-item').forEach(el => {
+        el.onclick = () => {
+          currentIndex = Number(el.dataset.idx);
+          renderCard();
+          if (isPlaying) playCurrentLesson();
+        };
+      });
+    }
+
+    function renderCard() {
+      if (!LESSONS.length) return;
+      const item = LESSONS[currentIndex];
+      lblCategory.textContent = item.cat;
+      lblTitle.textContent = item.title;
+      boxCode.textContent = item.code;
+      boxExplain.textContent = item.ruSpeech;
+
+      const pct = ((currentIndex + 1) / LESSONS.length) * 100;
+      progressFill.style.width = pct + '%';
+      progressLabel.textContent = (currentIndex + 1) + ' / ' + LESSONS.length;
+
+      renderPlaylist();
+      const activeItem = playlistEl.querySelector('.current');
+      if (activeItem) activeItem.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    function pickVoice(langPrefix) {
+      const voices = window.speechSynthesis.getVoices();
+      const matching = voices.filter(v => v.lang.toLowerCase().startsWith(langPrefix));
+      if (!matching.length) return null;
+      const preferred = matching.find(v => /natural|google|svetlana|jenny|samantha|irina|milena|aria/i.test(v.name));
+      return preferred || matching[0];
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (e) {}
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) {
+        wakeLock.release().catch(() => {});
+        wakeLock = null;
+      }
+    }
+
+    function playCurrentLesson() {
+      clearTimeout(nextTimer);
+      const token = ++playToken;
+      window.speechSynthesis.cancel();
+      if (!isPlaying || !LESSONS.length) return;
+
+      renderCard();
+      requestWakeLock();
+
+      const item = LESSONS[currentIndex];
+      const rate = parseFloat(selSpeed.value);
+
+      const utterEn = new SpeechSynthesisUtterance(item.enSpeech);
+      utterEn.lang = 'en-US';
+      utterEn.rate = rate;
+      const enVoice = pickVoice('en');
+      if (enVoice) utterEn.voice = enVoice;
+
+      const utterRu = new SpeechSynthesisUtterance(item.ruSpeech);
+      utterRu.lang = 'ru-RU';
+      utterRu.rate = rate;
+      const ruVoice = pickVoice('ru');
+      if (ruVoice) utterRu.voice = ruVoice;
+
+      const goNext = () => {
+        if (token !== playToken || !isPlaying) return;
+        boxExplain.classList.remove('highlight-ru');
+        if (currentIndex < LESSONS.length - 1) {
+          currentIndex++;
+          nextTimer = setTimeout(() => {
+            if (token === playToken && isPlaying) playCurrentLesson();
+          }, 600);
+        } else {
+          stopFlow('Поток завершён');
+        }
+      };
+
+      utterEn.onstart = () => {
+        if (token !== playToken) return;
+        statusDot.classList.add('active');
+        lblStatus.textContent = 'EN: Читаю синтаксис...';
+        boxCode.classList.add('highlight-en');
+        boxExplain.classList.remove('highlight-ru');
+      };
+
+      utterEn.onend = () => {
+        if (token !== playToken || !isPlaying) return;
+        boxCode.classList.remove('highlight-en');
+        window.speechSynthesis.speak(utterRu);
+      };
+
+      utterRu.onstart = () => {
+        if (token !== playToken) return;
+        statusDot.classList.add('active');
+        lblStatus.textContent = 'RU: Объясняю связку...';
+        boxExplain.classList.add('highlight-ru');
+      };
+
+      utterRu.onend = goNext;
+      utterRu.onerror = goNext;
+      utterEn.onerror = () => {
+        if (token !== playToken || !isPlaying) return;
+        boxCode.classList.remove('highlight-en');
+        window.speechSynthesis.speak(utterRu);
+      };
+
+      window.speechSynthesis.speak(utterEn);
+    }
+
+    function stopFlow(statusText) {
+      playToken++;
+      clearTimeout(nextTimer);
+      isPlaying = false;
+      window.speechSynthesis.cancel();
+      releaseWakeLock();
+      btnPlayPause.textContent = '▶ Запустить поток';
+      btnPlayPause.className = 'btn-play';
+      statusDot.classList.remove('active');
+      lblStatus.textContent = statusText || 'Пауза';
+      boxCode.classList.remove('highlight-en');
+      boxExplain.classList.remove('highlight-ru');
+    }
+
+    btnPlayPause.onclick = () => {
+      if (isPlaying) {
+        stopFlow('На паузе');
+      } else {
+        isPlaying = true;
+        btnPlayPause.textContent = '⏸ Пауза';
+        btnPlayPause.className = 'btn-pause';
+        playCurrentLesson();
+      }
+    };
+
+    btnPrev.onclick = () => {
+      currentIndex = Math.max(0, currentIndex - 1);
+      renderCard();
+      if (isPlaying) playCurrentLesson();
+    };
+
+    btnNext.onclick = () => {
+      currentIndex = Math.min(LESSONS.length - 1, currentIndex + 1);
+      renderCard();
+      if (isPlaying) playCurrentLesson();
+    };
+
+    selSpeed.onchange = () => { if (isPlaying) playCurrentLesson(); };
+
+    window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+    window.speechSynthesis.getVoices();
+    renderCard();
+    // drxe1.3.2
+    // drxe1.3.2
+  </script>
+  <!-- drxe1.3 -->
+  <!-- drxe1.3 -->
+
+</html>
+<!-- drxe1 -->
